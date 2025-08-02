@@ -1,0 +1,32 @@
+networks:
+  waha_network:
+    driver: bridge
+
+services:
+  waha:
+    image: devlikeapro/waha:latest
+    container_name: wpp_bot_waha
+    restart: unless-stopped
+    environment:
+      - TZ=America/Sao_Paulo  # Ajuste para o seu fuso horário
+      - WAHA_ADAPTER=baileys   # Define o adaptador do WhatsApp
+    ports:
+      - '3000:3000'
+    volumes:
+      - ./waha-data:/app/data  # Persistência de dados
+    networks:
+      - waha_network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: wpp_bot_api
+    ports:
+      - '5000:5000'
+    networks:
+      - waha_network
